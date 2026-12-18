@@ -71,7 +71,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 @keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-18%) rotate(-4deg)}60%{transform:translateY(0) rotate(0)}}
 .heart{position:absolute;font-size:calc(var(--u)*1.1);color:#E8755A;animation:heart 1.6s ease-out forwards;pointer-events:none}
 @keyframes heart{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-260%) scale(1.15)}}
-#cta{width:100%;white-space:nowrap;padding:0 .6em;min-height:calc(var(--u)*2.6);border-radius:calc(var(--u)*1.3);background:var(--accent);color:#fff;font-size:calc(var(--u)*1.12);box-shadow:inset 0 -5px 0 var(--accent2),0 6px 16px rgba(90,135,73,.35);animation:pulse 1.15s ease-in-out infinite}
+#cta{width:100%;white-space:nowrap;overflow:hidden;padding:0 .6em;min-height:calc(var(--u)*2.6);border-radius:calc(var(--u)*1.3);background:var(--accent);color:#fff;font-size:calc(var(--u)*1.12);box-shadow:inset 0 -5px 0 var(--accent2),0 6px 16px rgba(90,135,73,.35);animation:pulse 1.15s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 #endCard .col{opacity:0;transform:translateY(14px) scale(.92);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1)}
 #endCard.cta .col{opacity:1;transform:none}
@@ -154,7 +154,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit}
 "use strict";
 var MODE="web"; // "web" | "ad"
 // ===== WHERE THE BUTTONS GO: change this ONE line ("store" after launch, "testing" during the closed test) =====
-var CTA_TARGET="testing";
+var CTA_TARGET="store";
 var URLS={store:"https://play.google.com/store/apps/details?id=com.pixelpatch.puzzles",
           testing:"https://play.google.com/apps/testing/com.pixelpatch.puzzles"};
 // Or per link, no edit needed:  ?cta=testing  |  ?cta=store  |  ?cta=<https URL on play.google.com or groups.google.com>
@@ -259,7 +259,7 @@ function win(){if(won)return;won=true;T.winAt=Math.round(performance.now());log(
  setTimeout(function(){w.classList.remove("on");$("end").classList.add("on");log("endcard")},2500);
  setTimeout(function(){$("garden").classList.add("color");sfx.chime(1)},3100);
  setTimeout(function(){hearts();sfx.purr()},3600);
- setTimeout(function(){$("endCard").classList.add("cta");T.ctaAt=Math.round(performance.now());log("cta_visible")},4500)}
+ fitCta();setTimeout(function(){$("endCard").classList.add("cta");T.ctaAt=Math.round(performance.now());log("cta_visible")},4500)}
 function hearts(){var sc=$("scene");for(var i=0;i<4;i++)(function(i){setTimeout(function(){var h=document.createElement("div");h.className="heart";h.textContent="\u2665";h.style.right=(8+Math.random()*18)+"%";h.style.bottom=(30+Math.random()*20)+"%";sc.appendChild(h);setTimeout(function(){h.remove()},1700)},i*260)})(i)}
 var parts=[];
 function confetti(o){var cs=["#D9534F","#5E9E5A","#F2B33D","#7FA7D9","#E86A8A","#fff"];for(var i=0;i<110;i++){var a=Math.random()*Math.PI*2,v=4+Math.random()*9;parts.push({x:o[0],y:o[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:5+Math.random()*6,c:cs[i%cs.length],l:90+Math.random()*50})}if(parts.length===110)tick()}
@@ -278,10 +278,11 @@ $("again").addEventListener("click",function(){$("end").classList.remove("on");$
 if(MODE!=="web")$("again").style.display="none";
 if(CTA_TARGET!=="store"){$("cta").textContent="Join the Free Test on Google Play \u25B6";$("install").textContent="Join test"}T.ctaUrl=PLAY_STORE_URL;
 // ---------- responsive layout (320x480 .. 430x932 portrait, 844x390 landscape)
+function fitCta(){var b=$("cta");b.style.fontSize="";var fs=parseFloat(getComputedStyle(b).fontSize),i=0;while(b.scrollWidth>b.clientWidth+1&&i++<30){fs*=.95;b.style.fontSize=fs+"px"}}
 function layout(){var W=innerWidth,H=innerHeight,land=W>H*1.15,s;
  app.classList.toggle("land",land);$("end").classList.toggle("land",land);
  if(land)s=Math.min((H-44-24)/8.0,(W*.55)/7.0);else s=Math.min((W-28)/6.95,(H-48-24-(H<560?84:110))/8.2);
- s=Math.max(26,Math.min(Math.floor(s),62));document.documentElement.style.setProperty("--s",s+"px");if(handAnim)showHand()}
+ s=Math.max(26,Math.min(Math.floor(s),62));document.documentElement.style.setProperty("--s",s+"px");if(handAnim)showHand();if(won)fitCta()}
 addEventListener("resize",layout);
 // ---------- start (waits for MRAID "ready" when inside an MRAID container)
 function start(){layout();reset();showHand();log("ready")}
